@@ -1,0 +1,25 @@
+diff --git a/src/mcu.c b/src/mcu.c
+index cbfb3bb..bb3e51f 100644
+--- a/src/mcu.c
++++ b/src/mcu.c
+@@ -42,6 +42,20 @@ struct sk_buff *mt76_mcu_get_response(struct mt76_dev *dev,
+ 			   (!skb_queue_empty(&dev->mcu.res_q) ||
+ 			    test_bit(MT76_MCU_RESET, &dev->phy.state)),
+ 			   timeout);
++
++	if (skb_queue_empty(&dev->mcu.res_q) &&
++	    !test_bit(MT76_MCU_RESET, &dev->phy.state)) {
++		int i;
++
++		/* IRQ may have been missed — poll the tasklet to drain RX DMA */
++		for (i = 0; i < 10; i++) {
++			tasklet_schedule(&dev->irq_tasklet);
++			usleep_range(1000, 2000);
++			if (!skb_queue_empty(&dev->mcu.res_q))
++				break;
++		}
++	}
++
+ 	return skb_dequeue(&dev->mcu.res_q);
+ }
+ EXPORT_SYMBOL_GPL(mt76_mcu_get_response);

@@ -1,0 +1,19 @@
+#!/usr/bin/sh
+# Fix SELinux contexts on modules.dep after depmod
+# Must run AFTER 50-depmod.install
+#
+# Problem: depmod creates modules.dep with type modules_object_t
+# SELinux enforcing blocks modprobe from reading it -> NO modules load
+# Fix: restorecon resets type to modules_dep_t
+
+COMMAND="${1:?}"
+KERNEL_VERSION="${2:?}"
+
+case "$COMMAND" in
+    add)
+        [ -d "/lib/modules/$KERNEL_VERSION" ] || exit 0
+        command -v restorecon >/dev/null || exit 0
+        [ "$KERNEL_INSTALL_VERBOSE" -gt 0 ] && echo "+restorecon -Rv /lib/modules/$KERNEL_VERSION/modules.*"
+        restorecon -Rv /lib/modules/"$KERNEL_VERSION"/modules.*
+        ;;
+esac

@@ -1,0 +1,19 @@
+diff --git a/src/mt76_connac_mcu.c b/src/mt76_connac_mcu.c
+index f26b579..1e840eb 100644
+--- a/src/mt76_connac_mcu.c
++++ b/src/mt76_connac_mcu.c
+@@ -1057,8 +1057,12 @@ int mt76_connac_mcu_sta_cmd(struct mt76_phy *phy,
+ 	if (IS_ERR(skb))
+ 		return PTR_ERR(skb);
+ 
+-	conn_state = info->enable ? CONN_STATE_PORT_SECURE :
+-				    CONN_STATE_DISCONNECT;
++	if (!info->enable)
++		conn_state = CONN_STATE_DISCONNECT;
++	else if (info->newly)
++		conn_state = CONN_STATE_CONNECT;
++	else
++		conn_state = CONN_STATE_PORT_SECURE;
+ 	link_sta = info->sta ? &info->sta->deflink : NULL;
+ 	if (info->sta || !info->offload_fw)
+ 		mt76_connac_mcu_sta_basic_tlv(dev, skb, info->link_conf,

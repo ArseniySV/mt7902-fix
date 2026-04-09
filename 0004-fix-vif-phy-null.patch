@@ -1,0 +1,13 @@
+diff --git a/src/mac80211.c b/src/mac80211.c
+index e444ab0..46d205c 100644
+--- a/src/mac80211.c
++++ b/src/mac80211.c
+@@ -1645,7 +1645,7 @@ int mt76_sta_state(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
+ 
+ 	phy = mt76_vif_phy(hw, vif);
+ 	if (!phy)
+-		return -EINVAL;
++		phy = hw->priv;
+ 
+ 	if (old_state == IEEE80211_STA_NOTEXIST &&
+ 	    new_state == IEEE80211_STA_NONE)
